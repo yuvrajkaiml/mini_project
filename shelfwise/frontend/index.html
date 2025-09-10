@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShelfWise - Intelligent Retail Assistant</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <h1>🏪 ShelfWise</h1>
+            <p>Intelligent Retail Management System</p>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+            <button class="tab-btn" data-tab="inventory">Inventory</button>
+            <button class="tab-btn" data-tab="sales">Sales</button>
+            <button class="tab-btn" data-tab="forecast">Forecast</button>
+        </nav>
+
+        <!-- Tab Content -->
+        <main class="content">
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <h2>Dashboard Overview</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Products</h3>
+                        <p class="stat-value" id="total-products">-</p>
+                    </div>
+                    <div class="stat-card alert">
+                        <h3>Low Stock Items</h3>
+                        <p class="stat-value" id="low-stock">-</p>
+                    </div>
+                    <div class="stat-card success">
+                        <h3>Today's Revenue</h3>
+                        <p class="stat-value" id="today-revenue">₹0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Today's Profit</h3>
+                        <p class="stat-value" id="today-profit">₹0</p>
+                    </div>
+                </div>
+
+                <div class="alerts-section">
+                    <h3>⚠️ Alerts & Notifications</h3>
+                    <div id="alerts-container"></div>
+                </div>
+            </div>
+
+            <!-- Inventory Tab -->
+            <div id="inventory" class="tab-content">
+                <div class="section-header">
+                    <h2>Inventory Management</h2>
+                    <button class="btn btn-primary" onclick="showAddProductModal()">+ Add Product</button>
+                </div>
+                
+                <div class="filters">
+                    <input type="text" id="search-products" placeholder="Search products..." class="search-input">
+                    <select id="filter-category" class="filter-select">
+                        <option value="">All Categories</option>
+                        <option value="Grains">Grains</option>
+                        <option value="Groceries">Groceries</option>
+                        <option value="Beverages">Beverages</option>
+                        <option value="Dairy">Dairy</option>
+                        <option value="Vegetables">Vegetables</option>
+                    </select>
+                    <select id="filter-status" class="filter-select">
+                        <option value="">All Status</option>
+                        <option value="normal">Normal</option>
+                        <option value="low_stock">Low Stock</option>
+                        <option value="out_of_stock">Out of Stock</option>
+                    </select>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Stock</th>
+                                <th>Cost Price</th>
+                                <th>Selling Price</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-table-body">
+                            <!-- Products will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Sales Tab -->
+            <div id="sales" class="tab-content">
+                <div class="section-header">
+                    <h2>Sales Management</h2>
+                    <button class="btn btn-primary" onclick="showRecordSaleModal()">+ Record Sale</button>
+                </div>
+
+                <div class="sales-summary">
+                    <h3>Today's Summary</h3>
+                    <div class="summary-grid">
+                        <div class="summary-item">
+                            <span>Total Sales:</span>
+                            <strong id="today-transactions">0</strong>
+                        </div>
+                        <div class="summary-item">
+                            <span>Revenue:</span>
+                            <strong id="today-sales-revenue">₹0</strong>
+                        </div>
+                        <div class="summary-item">
+                            <span>Profit:</span>
+                            <strong id="today-sales-profit">₹0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>Recent Sales</h3>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date/Time</th>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Total Price</th>
+                                <th>Profit</th>
+                                <th>Customer</th>
+                                <th>Payment</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sales-table-body">
+                            <!-- Sales will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Forecast Tab -->
+            <div id="forecast" class="tab-content">
+                <h2>Demand Forecast & Reorder Suggestions</h2>
+                
+                <div class="forecast-controls">
+                    <label>Forecast Period:</label>
+                    <select id="forecast-days" onchange="loadForecasts()">
+                        <option value="7">Next 7 days</option>
+                        <option value="14">Next 14 days</option>
+                        <option value="30">Next 30 days</option>
+                    </select>
+                </div>
+
+                <h3>🔮 Demand Predictions</h3>
+                <div id="forecast-container" class="forecast-grid">
+                    <!-- Forecasts will be loaded here -->
+                </div>
+
+                <h3>📦 Reorder Suggestions</h3>
+                <div id="reorder-container" class="reorder-list">
+                    <!-- Reorder suggestions will be loaded here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add Product Modal -->
+    <div id="add-product-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('add-product-modal')">&times;</span>
+            <h2>Add New Product</h2>
+            <form id="add-product-form" onsubmit="addProduct(event)">
+                <input type="text" name="name" placeholder="Product Name" required>
+                <select name="category" required>
+                    <option value="">Select Category</option>
+                    <option value="Grains">Grains</option>
+                    <option value="Groceries">Groceries</option>
+                    <option value="Beverages">Beverages</option>
+                    <option value="Dairy">Dairy</option>
+                    <option value="Vegetables">Vegetables</option>
+                    <option value="Bakery">Bakery</option>
+                </select>
+                <input type="text" name="unit" placeholder="Unit (e.g., kg, piece)" required>
+                <input type="number" name="cost_price" placeholder="Cost Price" step="0.01" required>
+                <input type="number" name="selling_price" placeholder="Selling Price" step="0.01" required>
+                <input type="number" name="current_stock" placeholder="Initial Stock" required>
+                <input type="number" name="min_stock" placeholder="Minimum Stock Level" required>
+                <input type="number" name="max_stock" placeholder="Maximum Stock Level" required>
+                <button type="submit" class="btn btn-primary">Add Product</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Record Sale Modal -->
+    <div id="record-sale-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('record-sale-modal')">&times;</span>
+            <h2>Record Sale</h2>
+            <form id="record-sale-form" onsubmit="recordSale(event)">
+                <select name="product_id" id="sale-product-select" required onchange="updateSalePrice()">
+                    <option value="">Select Product</option>
+                </select>
+                <input type="number" name="quantity" placeholder="Quantity" required min="1" onchange="updateSaleTotal()">
+                <input type="text" name="customer_name" placeholder="Customer Name (Optional)">
+                <select name="payment_method">
+                    <option value="cash">Cash</option>
+                    <option value="card">Card</option>
+                    <option value="upi">UPI</option>
+                </select>
+                <input type="text" name="notes" placeholder="Notes (Optional)">
+                <div class="sale-summary">
+                    <p>Unit Price: ₹<span id="sale-unit-price">0</span></p>
+                    <p>Total: ₹<span id="sale-total">0</span></p>
+                </div>
+                <button type="submit" class="btn btn-primary">Record Sale</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Stock Modal -->
+    <div id="add-stock-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('add-stock-modal')">&times;</span>
+            <h2>Add Stock</h2>
+            <form id="add-stock-form" onsubmit="addStock(event)">
+                <input type="hidden" name="product_id" id="stock-product-id">
+                <p>Product: <strong id="stock-product-name"></strong></p>
+                <p>Current Stock: <strong id="current-stock-display"></strong></p>
+                <input type="number" name="quantity" placeholder="Quantity to Add" required min="1">
+                <input type="text" name="notes" placeholder="Notes (Optional)">
+                <button type="submit" class="btn btn-primary">Add Stock</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
